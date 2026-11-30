@@ -997,9 +997,15 @@ function watchTileBudget() {
 
 // With multiplayer on, start a random distance up the route so players who arrive together
 // are not stacked inside each other at the route's first point.
+// A mesh can name where its first spawn is: "startAlong" in meshes.json, metres up its first
+// route (`?along=<m>` overrides it for any mesh and route). Only the first spawn uses it.
 function firstSpawnAlong() {
 
-	return net.status === 'off' ? 0 : Math.random() * Math.min( 60, ( routes[ routeIdx ]?.length ?? 0 ) / 3 );
+	const length = routes[ routeIdx ]?.length ?? 0;
+	const asked = params.has( 'along' ) ? Number( params.get( 'along' ) ) : routeIdx === 0 ? Number( mesh?.startAlong ) : 0;
+	const base = Math.max( 0, Math.min( length, asked || 0 ) );
+	const spread = net.status === 'off' ? 0 : Math.random() * Math.min( 60, length / 3 );
+	return base + spread <= length ? base + spread : Math.max( 0, base - spread );    // near the end, spread back down the route
 
 }
 
