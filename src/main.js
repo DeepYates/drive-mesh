@@ -997,15 +997,9 @@ function watchTileBudget() {
 
 // With multiplayer on, start a random distance up the route so players who arrive together
 // are not stacked inside each other at the route's first point.
-// A mesh can name where its first spawn is: "startAlong" in meshes.json, metres up its first
-// route (`?along=<m>` overrides it for any mesh and route). Only the first spawn uses it.
 function firstSpawnAlong() {
 
-	const length = routes[ routeIdx ]?.length ?? 0;
-	const asked = params.has( 'along' ) ? Number( params.get( 'along' ) ) : routeIdx === 0 ? Number( mesh?.startAlong ) : 0;
-	const base = Math.max( 0, Math.min( length, asked || 0 ) );
-	const spread = net.status === 'off' ? 0 : Math.random() * Math.min( 60, length / 3 );
-	return base + spread <= length ? base + spread : Math.max( 0, base - spread );    // near the end, spread back down the route
+	return net.status === 'off' ? 0 : Math.random() * Math.min( 60, ( routes[ routeIdx ]?.length ?? 0 ) / 3 );
 
 }
 
@@ -2005,10 +1999,12 @@ function drawHud() {
 	let off = 0;
 	for ( const w of car.wheels ) if ( ! w.onMesh ) off ++;
 	setText( 'speed', String( Math.round( Math.abs( car.speed ) * MPH ) ) );
+	// where the car is on its route: metres from the route's start to the point on it nearest the car
+	const route = routes[ routeIdx ], along = route && state === 'driving' ? nearestOnRoute( route, car.pos.x, car.pos.z ).along : null;
 	setText( 'status',
 		`<b>${esc( mesh.provider )}</b> · ${esc( mesh.place )}<br>` +
 		// a phone's HUD is small: the route and streaming numbers are left out there
-		( touch ? '' : `route ${routeIdx + 1}/${routes.length} · ${( routes[ routeIdx ]?.length ?? 0 ).toFixed( 0 )} m` +
+		( touch ? '' : `route ${routeIdx + 1}/${routes.length} · ${along === null ? '' : along.toFixed( 0 ) + ' / '}${( route?.length ?? 0 ).toFixed( 0 )} m` +
 		`<br>tiles ${t.visible ?? '–'} shown · ${loading} loading · ${Math.round( fps )} fps` ) +
 		( unlimited && ! touch ? '<br>no tile limit' : '' ) + ( limitNote ? `<br>${limitNote}` : '' ) +
 		( net.status === 'online' ? `${touch ? '' : '<br>'}${peerPoses.length + 1} online` : net.status === 'full' ? '<br>room full · driving solo' : '' ) +

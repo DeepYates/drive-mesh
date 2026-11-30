@@ -43,8 +43,7 @@ site.privacyUrl                 linked from the lead form when set
 site.hubspot.portalId/formGuid  lead capture; an empty formGuid turns the gate OFF
 site.hubspot.consentText        sent as GDPR consent text if the portal requires it
 site.errorTarget                tile detail; site.tileBudget / tileHardStop: see Capacity
-meshes[]: id, title, provider, place, blurb, thumb?, routes?, routeCache?, sceneUrl?, unlisted?,
-          startAlong? (metres up the first route for the first spawn; `?along=<m>` overrides)
+meshes[]: id, title, provider, place, blurb, thumb?, routes?, routeCache?, sceneUrl?, unlisted?
 ```
 
 **Add a mesh:** add an entry to `meshes[]`, add its tileset URL under the same id to the
